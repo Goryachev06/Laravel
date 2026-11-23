@@ -34,7 +34,6 @@
                         </small>
                     </div>
                     <div class="modal-footer">
-                        <a href="{{ route('capitals.edit', $capital) }}" class="btn btn-warning">Редактировать</a>
                         <a href="{{ route('capitals.index') }}" class="btn btn-secondary">Закрыть</a>
                     </div>
                 </div>

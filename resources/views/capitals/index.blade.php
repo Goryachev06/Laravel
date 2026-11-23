@@ -15,7 +15,36 @@
                      style="width: 50px; height: 50px; font-size: 30px; font-weight: bold;">C</div>
                 <span class="fs-4 fw-bold">Столицы мира</span>
             </a>
-            <a href="{{ route('capitals.create') }}" class="btn btn-outline-light">Добавить</a>
+            <div class="d-flex gap-2 align-items-center">
+                @auth
+                    <span class="text-white">
+                        {{ auth()->user()->name }}
+                    </span>
+
+                    <a href="{{ route('capitals.create') }}"
+                        class="btn btn-outline-light">
+                            Добавить
+                    </a>
+
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+            
+                        <button type="submit" class="btn btn-danger">
+                            Выйти
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}"
+                        class="btn btn-outline-light">
+                            Войти
+                    </a>
+                    <a href="{{ route('register') }}"
+                        class="btn btn-light">
+                            Регистрация
+                    </a>
+                @endauth
+
+            </div>
         </div>
     </nav>
 
@@ -36,7 +65,7 @@
             </div>
         @endif
 
-        <h1 class="mb-5 fw-bold">Заголовок первого уровня</h1>
+        <h1 class="mb-5 fw-bold">Столицы мира</h1>
         <div class="row g-4">
             @foreach($capitals as $capital)
                 <div class="col-12 col-sm-6 col-md-6 col-lg-4 col-xl-3">

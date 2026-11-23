@@ -22,7 +22,14 @@ class Capital extends Model
     protected $casts = [
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'user_id' => 'integer',
     ];
+    
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
     public function getCreatedAtAttribute($value)
     {
         return $value ? Carbon::parse($value)->format('d.m.Y') : null;

@@ -30,7 +30,7 @@ class CapitalController extends Controller
 
         $validated['photo'] = $this->savePhoto($request);
 
-        Capital::create($validated);
+        $request->user()->capitals()->create($validated);
 
         return redirect()
             ->route('capitals.index')
@@ -111,7 +111,7 @@ class CapitalController extends Controller
 
         Image::decode($file)
             ->cover(600, 250)
-            ->save($absolutePath, quality: 85);
+            ->save($absolutePath, quality: 100);
 
         return $relativePath;
     }
