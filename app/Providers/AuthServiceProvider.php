@@ -2,29 +2,39 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use App\Models\Capital;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 
 class AuthServiceProvider extends ServiceProvider
 {
-    /**
-     * The policy mappings for the application.
-     *
-     * @var array<class-string, class-string>
-     */
-    protected $policies = [
-        // 'App\Models\Model' => 'App\Policies\ModelPolicy',
-    ];
+    protected $policies = [];
 
-    /**
-     * Register any authentication / authorization services.
-     *
-     * @return void
-     */
     public function boot()
     {
         $this->registerPolicies();
 
-        //
+        Gate::define('capital.create', function (User $user) {
+            return true;
+        });
+
+        Gate::define('capital.update', function (User $user, Capital $capital) {
+            return $user->is_admin ||
+                   $user->id === $capital->user_id;
+        });
+
+        Gate::define('capital.delete', function (User $user, Capital $capital) {
+            return $user->is_admin ||
+                   $user->id === $capital->user_id;
+        });
+
+        Gate::define('capital.restore', function (User $user) {
+            return $user->is_admin;
+        });
+
+        Gate::define('capital.forceDelete', function (User $user) {
+            return $user->is_admin;
+        });
     }
 }

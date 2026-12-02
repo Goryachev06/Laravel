@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Gate;
 
 class Capital extends Model
 {
@@ -24,7 +25,7 @@ class Capital extends Model
         'updated_at' => 'datetime',
         'user_id' => 'integer',
     ];
-    
+
     public function user()
     {
         return $this->belongsTo(User::class);
@@ -38,4 +39,34 @@ class Capital extends Model
     {
         return $value ? Carbon::parse($value)->format('d.m.Y') : null;
     }
+
+    protected static function booted()
+    {
+        static::creating(function (Capital $capital) {
+            Gate::authorize('capital.create');
+
+            abort_unless(
+                auth()->check() &&
+                $capital->user_id === auth()->id(),
+                403
+            );
+        });
+
+        static::updating(function (Capital $capital) {
+            Gate::authorize('capital.update', $capital);
+        });
+
+        static::deleting(function (Capital $capital) {
+            if ($capital->isForceDeleting()) {
+                Gate::authorize('capital.forceDelete');
+            } else {
+                Gate::authorize('capital.delete', $capital);
+            }
+        });
+
+        static::restoring(function (Capital $capital) {
+            Gate::authorize('capital.restore');
+        });
+    }
+
 }

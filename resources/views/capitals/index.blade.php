@@ -7,13 +7,19 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="{{ mix('css/styles.css') }}" rel="stylesheet">
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
     <nav class="navbar navbar-dark custom-navbar">
         <div class="container">
-            <a class="navbar-brand d-flex align-items-center gap-3">
-                <div class="d-flex justify-content-center align-items-center bg-white text-dark" 
-                     style="width: 50px; height: 50px; font-size: 30px; font-weight: bold;">C</div>
-                <span class="fs-4 fw-bold">Столицы мира</span>
+            
+            <a href="{{ route('capitals.index') }}"
+            class="navbar-brand d-flex align-items-center gap-3">
+                <div class="d-flex justify-content-center align-items-center bg-white text-dark"
+                    style="width: 50px; height: 50px; font-size: 30px; font-weight: bold;">
+                    C
+                </div>
+                <span class="fs-4 fw-bold">
+                    Столицы мира
+                </span>
             </a>
             <div class="d-flex gap-2 align-items-center">
                 @auth
@@ -21,6 +27,10 @@
                         {{ auth()->user()->name }}
                     </span>
 
+                    <a href="{{ route('users.index') }}"
+                        class="btn btn-outline-light">
+                            Пользователи
+                    </a>
                     <a href="{{ route('capitals.create') }}"
                         class="btn btn-outline-light">
                             Добавить
@@ -48,7 +58,7 @@
         </div>
     </nav>
 
-    <div class="container mt-5">
+    <main class="container mt-5 mb-5 flex-grow-1">
         @if(session('success'))
             <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100;">
                 <div id="successToast" class="toast" role="alert">
@@ -75,32 +85,84 @@
                              alt="{{ $capital->name }}">
                         <div class="card-body d-flex flex-column">
                             <h5 class="card-title">{{ $capital->name }}</h5>
-                            <p class="card-text flex-grow-1">{{ $capital->short_info }}</p>
-                            <div class="d-flex gap-2 mt-auto">
-                                <a href="{{ route('capitals.show', $capital) }}" 
-                                   class="btn btn-primary w-100">Читать далее</a>
-                                <a href="{{ route('capitals.edit', $capital) }}" 
-                                   class="btn btn-outline-secondary">
-                                    <i class="fas fa-edit"></i>
-                                </a>
-                                <form action="{{ route('capitals.destroy', $capital) }}" 
-                                      method="POST" 
-                                      onsubmit="return confirm('Удалить столицу?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-outline-danger">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
-                                </form>
+                            <div class="mb-3">
+                                <small class="text-white">
+                                    <strong>
+                                        {{ $capital->user->name ?? 'Неизвестный пользователь' }}
+                                    </strong>
+                                </small>
                             </div>
+                            <p class="card-text flex-grow-1">{{ $capital->short_info }}</p>
+                            
+                            <div class="d-flex gap-2 mt-auto flex-wrap">
+
+                                @if($capital->trashed())
+
+                                    @can('capital.restore')
+                                        <form method="POST"
+                                            action="{{ route('capitals.restore', $capital->id) }}">
+                                            @csrf
+                                            @method('PATCH')
+
+                                            <button class="btn btn-success" type="submit">
+                                                Восстановить
+                                            </button>
+                                        </form>
+                                    @endcan
+
+                                    @can('capital.forceDelete')
+                                        <form method="POST"
+                                            action="{{ route('capitals.forceDestroy', $capital->id) }}"
+                                            onsubmit="return confirm('Удалить навсегда?')">
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button class="btn btn-danger" type="submit">
+                                                Удалить навсегда
+                                            </button>
+                                        </form>
+                                    @endcan
+
+                                @else
+
+                                    <a href="{{ route('capitals.show', $capital) }}"
+                                    class="btn btn-primary">
+                                        Читать далее
+                                    </a>
+
+                                    @can('capital.update', $capital)
+                                        <a href="{{ route('capitals.edit', $capital) }}"
+                                        class="btn btn-outline-secondary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    @endcan
+
+                                    @can('capital.delete', $capital)
+                                        <form method="POST"
+                                            action="{{ route('capitals.destroy', $capital) }}"
+                                            onsubmit="return confirm('Удалить столицу?')">
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button class="btn btn-outline-danger"
+                                                    type="submit">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    @endcan
+
+                                @endif
+
+                            </div>
+
                         </div>
                     </div>
                 </div>
             @endforeach
         </div>
-    </div>
+    </main>
 
-    <footer class="bg-white mt-5 py-3">
+    <footer class="bg-white mt-auto py-3">
         <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
             <h5 class="m-0">Горячев Григорий Алексеевич</h5>
             <div class="d-flex gap-2">

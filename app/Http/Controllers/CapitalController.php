@@ -9,23 +9,50 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Intervention\Image\Laravel\Facades\Image;
+use Illuminate\Support\Facades\Gate;
+use App\Models\User;
 
 class CapitalController extends Controller
 {
+
+    public function users(): View
+    {
+        $users = User::orderBy('name')->get();
+
+        return view('users.index', compact('users'));
+    }
+
+    public function userCapitals(User $user): View
+    {
+        $query = $user->capitals()->with('user');
+
+        if (auth()->check() && auth()->user()->is_admin) {
+            $query->withTrashed();
+        }
+
+        $capitals = $query->latest()->get();
+
+        return view('capitals.index', compact('capitals', 'user'));
+    }
+
     public function index(): View
     {
-        $capitals = Capital::latest()->get();
+        $capitals = Capital::with('user')->latest()->get();
 
         return view('capitals.index', compact('capitals'));
     }
 
     public function create(): View
     {
+        Gate::authorize('capital.create');
+
         return view('capitals.create');
     }
 
     public function store(Request $request): RedirectResponse
     {
+        Gate::authorize('capital.create');
+
         $validated = $this->validateCapital($request);
 
         $validated['photo'] = $this->savePhoto($request);
@@ -44,11 +71,13 @@ class CapitalController extends Controller
 
     public function edit(Capital $capital): View
     {
+        Gate::authorize('capital.update', $capital);
         return view('capitals.edit', compact('capital'));
     }
 
     public function update(Request $request, Capital $capital): RedirectResponse
     {
+        Gate::authorize('capital.update', $capital);
         $validated = $this->validateCapital($request, true);
 
         if ($request->hasFile('photo')) {
@@ -72,16 +101,40 @@ class CapitalController extends Controller
 
     public function destroy(Capital $capital): RedirectResponse
     {
-        if ($capital->photo && Storage::disk('public')->exists($capital->photo)) {
-            Storage::disk('public')->delete($capital->photo);
-        }
+        Gate::authorize('capital.delete', $capital);
 
         $capital->delete();
 
-        return redirect()
-            ->route('capitals.index')
-            ->with('success', 'Столица удалена');
+        return back()->with('success', 'Столица удалена');
     }
+    public function restore($id): RedirectResponse
+    {
+        $capital = Capital::onlyTrashed()->findOrFail($id);
+
+        Gate::authorize('capital.restore');
+
+        $capital->restore();
+
+        return back()->with('success', 'Столица восстановлена');
+    }
+
+    public function forceDestroy($id): RedirectResponse
+    {
+        $capital = Capital::onlyTrashed()->findOrFail($id);
+
+        Gate::authorize('capital.forceDelete');
+
+        $photo = $capital->photo;
+
+        $capital->forceDelete();
+
+        if ($photo && Storage::disk('public')->exists($photo)) {
+            Storage::disk('public')->delete($photo);
+        }
+
+        return back()->with('success', 'Столица удалена навсегда');
+    }
+
 
     private function validateCapital(Request $request, bool $updating = false): array
     {
