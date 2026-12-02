@@ -39,6 +39,7 @@
                 </div>
             </div>
         </div>
+        @include('capitals._comments')
     </div>
 
     <script src="{{ mix('js/main.js') }}"></script>

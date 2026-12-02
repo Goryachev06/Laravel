@@ -48,4 +48,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(Capital::class);
     }
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
+    public function friends()
+    {
+        return $this->belongsToMany(User::class,'friendships','user_id','friend_id')->withTimestamps();
+    }
 }

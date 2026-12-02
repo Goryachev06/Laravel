@@ -31,6 +31,10 @@
                         class="btn btn-outline-light">
                             Пользователи
                     </a>
+                    <a href="{{ route('feed') }}"
+                        class="btn btn-outline-light">
+                            Лента друзей
+                    </a>
                     <a href="{{ route('capitals.create') }}"
                         class="btn btn-outline-light">
                             Добавить
@@ -75,7 +79,21 @@
             </div>
         @endif
 
-        <h1 class="mb-5 fw-bold">Столицы мира</h1>
+        
+        <h1 class="mb-5 fw-bold">
+
+            @if(isset($pageTitle))
+
+                {{ $pageTitle }}
+
+            @elseif(isset($user))
+                Столицы пользователя: {{ $user->name }}
+            @else
+                Столицы мира
+            @endif
+
+        </h1>
+
         <div class="row g-4">
             @foreach($capitals as $capital)
                 <div class="col-12 col-sm-6 col-md-6 col-lg-4 col-xl-3">

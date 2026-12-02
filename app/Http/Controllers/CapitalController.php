@@ -15,12 +15,41 @@ use App\Models\User;
 class CapitalController extends Controller
 {
 
+    public function feed(): View
+    {
+        $user = auth()->user();
+
+        $friendIds = $user->friends()
+            ->pluck('users.id');
+
+        $capitals = Capital::with('user')
+            ->whereIn('user_id', $friendIds)
+            ->orderByDesc('created_at')
+            ->get();
+
+        $pageTitle = 'Лента друзей';
+
+        return view('capitals.index', compact(
+            'capitals',
+            'pageTitle'
+        ));
+    }
+
+    
     public function users(): View
     {
         $users = User::orderBy('name')->get();
 
-        return view('users.index', compact('users'));
+        $friendIds = auth()->check()
+            ? auth()->user()->friends()->pluck('users.id')->all()
+            : [];
+
+        return view('users.index', compact(
+            'users',
+            'friendIds'
+        ));
     }
+
 
     public function userCapitals(User $user): View
     {
@@ -64,10 +93,24 @@ class CapitalController extends Controller
             ->with('success', 'Столица добавлена');
     }
 
+    
     public function show(Capital $capital): View
     {
-        return view('capitals.show', compact('capital'));
+        $capital->load([
+            'user',
+            'comments.user',
+        ]);
+
+        $friendIds = auth()->check()
+            ? auth()->user()->friends()->pluck('users.id')->all()
+            : [];
+
+        return view('capitals.show', compact(
+            'capital',
+            'friendIds'
+        ));
     }
+
 
     public function edit(Capital $capital): View
     {

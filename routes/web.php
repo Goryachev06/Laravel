@@ -1,6 +1,7 @@
 
 <?php
-
+use App\Http\Controllers\FriendshipController;
+use App\Http\Controllers\CommentController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CapitalController;
 
@@ -20,6 +21,8 @@ Route::get(
 
 Route::middleware('auth')->group(function () {
 
+    Route::get('/feed',[CapitalController::class, 'feed'])->name('feed');
+
     Route::resource('capitals', CapitalController::class)
         ->except(['index', 'show']);
 
@@ -32,6 +35,20 @@ Route::middleware('auth')->group(function () {
         '/capitals/{id}/force',
         [CapitalController::class, 'forceDestroy']
     )->name('capitals.forceDestroy');
+
+    Route::post(
+        '/capitals/{capital}/comments',
+        [CommentController::class, 'store']
+    )->name('comments.store');
+    Route::post(
+        '/users/{user:username}/friends',
+        [FriendshipController::class, 'store']
+    )->name('friends.store');
+    
+    Route::delete(
+        '/users/{user:username}/friends',
+        [FriendshipController::class, 'destroy']
+    )->name('friends.destroy');
 });
 
 Route::get('/capitals/{capital}', [

@@ -17,26 +17,69 @@
         На главную
     </a>
 
+    
     <div class="list-group">
+
         @foreach($users as $user)
 
-            <a href="{{ route('users.capitals', $user->username) }}"
-               class="list-group-item list-group-item-action">
+            <div class="list-group-item d-flex
+                        justify-content-between align-items-center">
 
-                {{ $user->name }}
+                <div>
+                    <a href="{{ route('users.capitals', $user->username) }}">
+                        <strong>{{ $user->name }}</strong>
+                    </a>
 
-                ({{ $user->username }})
-
-                @if($user->is_admin)
-                    <span>
-                        Администратор
+                    <span class="text-muted">
+                        ({{ $user->username }})
                     </span>
-                @endif
 
-            </a>
+                    @if($user->is_admin)
+                        <span class="badge" style="color: red">
+                            Администратор
+                        </span>
+                    @endif
+                </div>
+
+                @auth
+                    @if(auth()->id() !== $user->id)
+
+                        @if(in_array($user->id, $friendIds))
+
+                            <form method="POST"
+                                action="{{ route('friends.destroy', $user->username) }}">
+                                @csrf
+                                @method('DELETE')
+
+                                <button class="btn btn-outline-danger"
+                                        type="submit">
+                                    Удалить из друзей
+                                </button>
+                            </form>
+
+                        @else
+
+                            <form method="POST"
+                                action="{{ route('friends.store', $user->username) }}">
+                                @csrf
+
+                                <button class="btn btn-success"
+                                        type="submit">
+                                    Добавить в друзья
+                                </button>
+                            </form>
+
+                        @endif
+
+                    @endif
+                @endauth
+
+            </div>
 
         @endforeach
+
     </div>
+
 </div>
 </body>
 </html>
